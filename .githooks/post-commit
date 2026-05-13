@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+if [ "${SKIP_CODEX_BRIDGE_ARCHIVE:-}" = "1" ]; then
+  printf '%s\n' '[post-commit] Codex bridge archive skipped by environment override.'
+  exit 0
+fi
+
+printf '%s\n' '[post-commit] Archiving repo-local Codex bridge files...'
+
+if python3 tools/archive_codex_bridge_files.py; then
+  printf '%s\n' '[post-commit] Codex bridge archive complete.'
+else
+  printf '%s\n' '[post-commit] Codex bridge archive failed; commit remains intact.'
+fi

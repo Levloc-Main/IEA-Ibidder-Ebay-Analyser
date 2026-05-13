@@ -1,6 +1,8 @@
 secrets/
 .env
 *.json
+!.vscode/
+!.vscode/tasks.json
 __pycache__/
 *.pyc
 data/
