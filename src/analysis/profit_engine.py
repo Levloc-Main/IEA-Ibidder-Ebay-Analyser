@@ -199,9 +199,14 @@ def net_ebay_revenue(ebay_price: float) -> float:
     return ebay_price * (1.0 - EBAY_FVF_RATE) - EBAY_FIXED_FEE_GBP
 
 
-def commission_multiplier_incl_vat(total_commission_pct: float) -> float:
-    """i-bidder commission multiplier with VAT applied to the fee (fees quoted ex-VAT)."""
-    return 1.0 + (total_commission_pct / 100.0) * (1.0 + VAT_RATE)
+def cost_multiplier_incl_vat(total_commission_pct: float, vat_on_hammer: bool = True) -> float:
+    """Total cost per £1 of hammer price (fees are quoted ex-VAT).
+
+    VAT always applies to the fees. It also applies to the hammer price unless
+    the lot is marked as having no VAT.
+    """
+    hammer = 1.0 + VAT_RATE if vat_on_hammer else 1.0
+    return hammer + (total_commission_pct / 100.0) * (1.0 + VAT_RATE)
 
 
 # ---------------------------------------------------------------------------
@@ -628,15 +633,16 @@ def analyse_profit(
         rrp_gbp = parse_float(row.get("rrp_gbp"))
         bid_price_gbp = parse_float(row.get("bid_price_gbp"))
         total_commission_pct = parse_float(row.get("total_commission_pct")) or 0.0
-        comm_mult = commission_multiplier_incl_vat(total_commission_pct)
+        vat_on_hammer = row.get("vat_on_hammer", "").strip().lower() != "no"
+        cost_mult = cost_multiplier_incl_vat(total_commission_pct, vat_on_hammer)
 
         snapshot = build_snapshot_for_title(lot_title)
         query = snapshot.get("query", "")
 
-        # Total i-bidder acquisition cost (bid + commission + VAT on commission)
+        # Total i-bidder acquisition cost (bid + commission + VAT)
         ibidder_cost_gbp: float | None = None
         if bid_price_gbp is not None:
-            ibidder_cost_gbp = bid_price_gbp * comm_mult
+            ibidder_cost_gbp = bid_price_gbp * cost_mult
 
         ebay_best_price = snapshot.get("best_price_gbp")
         ebay_median_price = snapshot.get("median_price_gbp")
@@ -656,7 +662,7 @@ def analyse_profit(
         # Max bid at which the item is still profitable at best-case eBay price
         max_bid_gbp: float | None = None
         if net_best is not None:
-            max_bid_gbp = (net_best - DEFAULT_SHIPPING_COST_GBP) / comm_mult
+            max_bid_gbp = (net_best - DEFAULT_SHIPPING_COST_GBP) / cost_mult
 
         recovery_40_gbp = rrp_gbp * DEFAULT_RECOVERY_RATES[0] if rrp_gbp is not None else None
         recovery_60_gbp = rrp_gbp * DEFAULT_RECOVERY_RATES[1] if rrp_gbp is not None else None

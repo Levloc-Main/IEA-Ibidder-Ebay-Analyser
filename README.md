@@ -24,6 +24,8 @@ Remove the old pages before starting a different catalogue.
 
 `bid_price_gbp` is the minimum bid shown, falling back to the current bid and then the opening price; `bid_type` records which. Prices are as of when you saved the page.
 
+The analyser adds VAT to the hammer price as well as the fees. A lot whose card says "NO VAT" gets `vat_on_hammer` = `no` and VAT on the fees only. Check the lot page before bidding.
+
 ## Structure
 
 - `src/scraper/ibidder_catalogue_scraper.py`: i-bidder parses saved catalogue pages into CSV.

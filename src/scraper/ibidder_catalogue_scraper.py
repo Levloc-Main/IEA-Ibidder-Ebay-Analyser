@@ -38,6 +38,7 @@ cards => cards.map(card => {
     };
     const link = card.querySelector(".lot-link");
     return {
+        all_text: card.textContent,
         lot_number: text(".lot-number"),
         title: text(".lot-title"),
         href: link ? link.getAttribute("href") : "",
@@ -113,6 +114,7 @@ def lot_row(card: dict) -> dict:
         "rrp_gbp": float(m_rrp.group(1).replace(",", "")) if m_rrp else None,
         "bid_type": bid_type,
         "bid_price_gbp": bid_price,
+        "vat_on_hammer": "no" if re.search(r"\bNO\s*VAT\b", card["all_text"], re.I) else "yes",
         "opening_price_gbp": opening,
         "current_bid_gbp": current,
         "min_bid_gbp": min_bid,
